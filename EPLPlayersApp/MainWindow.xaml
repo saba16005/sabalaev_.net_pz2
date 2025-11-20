@@ -1,0 +1,102 @@
+﻿<Window x:Class="EPLPlayersApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:EPLPlayersApp"
+        mc:Ignorable="d"
+        Title="EPL Players" Height="600" Width="1000">
+
+    <Grid Margin="10"> <!-- Основна сітка вікна -->
+        <Grid.ColumnDefinitions> <!-- Колонки для форми введення та таблиці гравців -->
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Margin="0,0,10,0"> <!-- Ліва підсітка для форми введення інформації про гравця -->
+            <TextBlock Text="Інформація про гравця" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/> <!-- Заголовок форми -->
+
+            <Label Content="Ім'я:"/>
+            <TextBox Name="TxtFirstName" Margin="0,0,0,5"/> <!-- Текстове поле введення імені гравця -->
+
+            <Label Content="Прізвище:"/>
+            <TextBox Name="TxtLastName" Margin="0,0,0,5"/> <!-- Текстове поле введення прізвища гравця -->
+
+            <Label Content="Вік:"/>
+            <TextBox Name="TxtAge" Margin="0,0,0,5"/> <!-- Текстове поле введення віку гравця -->
+
+            <Label Content="Клуб:"/>
+            <ComboBox Name="CmbClub" Margin="0,0,0,5" DisplayMemberPath="Name" SelectedValuePath="Id"/> <!-- Випадаючий список для вибору клубу гравця -->
+
+            <Label Content="Позиція:"/>
+            <ComboBox Name="CmbPosition" Margin="0,0,0,5" DisplayMemberPath="Name" SelectedValuePath="Id"/> <!-- Випадаючий список для вибору позиції гравця -->
+
+            <Label Content="Вартість (євро):"/>
+            <TextBox Name="TxtMarketValue" Margin="0,0,0,5"/> <!-- Текстове поле введення ринкової вартості гравця -->
+
+            <Label Content="Кількість титулів:"/>
+            <TextBox Name="TxtTitles" Margin="0,0,0,15"/> <!-- Текстове поле введення кількості титулів гравця -->
+
+            <Button Content="Додати" Margin="0,0,0,5" Padding="5" Click="ButtonAdd_Click"/> <!-- Кнопка для додавання нового гравця --> 
+            
+            <Grid Margin="0,0,0,5"> 
+                <Grid.ColumnDefinitions> <!-- Колонки для кнопок Оновити та Видалити -->
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="5"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Оновити" Padding="5" Click="ButtonUpdate_Click"/>
+                <Button Grid.Column="2" Content="Видалити" Padding="5" Click="ButtonDelete_Click"/>
+            </Grid>
+            
+            <Button Content="Очистити" Padding="5" Click="ButtonClear_Click"/>
+        </StackPanel>
+
+        <Grid Grid.Column="1"> <!-- Права підсітка для таблиці гравців з фільтрами -->
+            <Grid.RowDefinitions> <!-- Рядки для заголовка, фільтрів та таблиці -->
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,5"> <!-- Заголовок таблиці гравців -->
+                <TextBlock Text="Список гравців" FontSize="18" FontWeight="Bold"/> 
+                <TextBlock Name="TxtCountInfo" Text="(0)" Margin="10,0,0,0" VerticalAlignment="Center"/> <!-- Лічильник кількості гравців -->  
+            </StackPanel>
+
+            <WrapPanel Grid.Row="1" Margin="0,0,0,10"> <!-- Панель фільтрів для таблиці гравців -->
+                <StackPanel Margin="0,0,10,0"> <!-- Фільтр за пошуком -->
+                    <Label Content="Пошук:" Padding="0"/>
+                    <TextBox Name="TxtSearch" Width="120" TextChanged="Filter_Changed"/> <!-- Текстове поле для пошуку гравців за іменем чи прізвищем -->
+                </StackPanel>
+                
+                <StackPanel Margin="0,0,10,0"> <!-- Фільтр за клубом -->
+                    <Label Content="Клуб:" Padding="0"/>
+                    <ComboBox Name="CmbFilterClub" Width="100" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Filter_Changed"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,0"> <!-- Фільтр за позицією -->
+                    <Label Content="Позиція:" Padding="0"/>
+                    <ComboBox Name="CmbFilterPosition" Width="100" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="Filter_Changed"/>
+                </StackPanel>
+                <!-- Фільтр дорогих гравців по ціні -->
+                <CheckBox Name="ChkTopPlayers" Content="Топ (>50 млн)" VerticalAlignment="Center" Margin="0,15,10,0" Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                <Button Content="Скинути" Margin="0,12,0,0" Padding="5,0" Click="ButtonReset_Click"/>
+            </WrapPanel>
+
+            <!-- Таблиця для відображення списку гравців -->
+            <DataGrid Name="GridPlayers" Grid.Row="2" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" SelectionChanged="GridPlayers_SelectionChanged"> 
+                <DataGrid.Columns> <!-- Колонки таблиці гравців -->
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="30"/>
+                    <DataGridTextColumn Header="Ім'я" Binding="{Binding FirstName}" Width="100"/>
+                    <DataGridTextColumn Header="Прізвище" Binding="{Binding LastName}" Width="100"/>
+                    <DataGridTextColumn Header="Вік" Binding="{Binding Age}" Width="40"/>
+                    <DataGridTextColumn Header="Клуб" Binding="{Binding Club.Name}" Width="140"/>
+                    <DataGridTextColumn Header="Позиція" Binding="{Binding Position.Name}" Width="90"/>
+                    <DataGridTextColumn Header="Вартість (євро)" Binding="{Binding MarketValue, StringFormat={}{0:N0}}" Width="90"/>
+                    <DataGridTextColumn Header="Титули" Binding="{Binding Titles}" Width="50"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</Window>
